@@ -7,7 +7,7 @@ import { computeLatencyZ, deriveFsrsGrade, pushLatency } from '@domain/fsrs';
 import { nextFsrsCardState } from '@domain/fsrsScheduler';
 import { makeRng, newSeed, type Rng } from '@domain/rng';
 import { isCleanRun, nextInterval, progressionParams } from '@domain/progression';
-import type { RunParams } from '@domain/runParams';
+import type { HandMode, RunParams } from '@domain/runParams';
 import { resolveCardCount } from '@domain/runParams';
 import {
   buildRunSequence,
@@ -53,7 +53,8 @@ type TrainState = {
   /** §X — outcome of a finished progression run, for the summary screen. */
   summaryProgression: { interval_s: number; clean: boolean; next_interval_s: number } | null;
 
-  startRun: (params: RunParams, isPractice: boolean, opts?: { progression?: boolean }) => Promise<void>;
+  /** §X — `progression` names the hand of a Progression run; both hands share one interval. */
+  startRun: (params: RunParams, isPractice: boolean, opts?: { progression?: HandMode }) => Promise<void>;
   advanceMemorize: () => Promise<void>;
   abortRun: () => Promise<void>;
   stopUnlimited: () => Promise<void>;
@@ -99,7 +100,7 @@ export const useTrainStore = create<TrainState>((set, get) => ({
     let progression: RunHeader['progression'];
     if (opts?.progression) {
       const interval_s = await getProgressionInterval();
-      params = progressionParams(interval_s);
+      params = progressionParams(interval_s, opts.progression);
       isPractice = false; // keeps timed runs out of the "best practice memorize time" stat
       progression = { interval_s, clean: false }; // `clean` is written at close
     }

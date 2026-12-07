@@ -11,6 +11,7 @@ import {
   nextInterval,
   progressionHistory,
   progressionParams,
+  unitIntervalS,
   type ProgressionRunInput,
 } from './progression';
 import { validateParamShape } from './runParams';
@@ -111,6 +112,17 @@ describe('isCleanRun', () => {
     const sceneOnly = fullRun();
     sceneOnly.sceneEvents[4] = scene(4, false);
     expect(isCleanRun(sceneOnly)).toBe(false);
+  });
+
+  it('a single-mode run (unscored placeholder events, no scenes) is clean when every card is correct', () => {
+    const quizEvents = Array.from({ length: 52 }, (_, i) => ({
+      ...quiz(i, 'correct', false),
+      triplet_index: -1,
+      position_in_triplet: 0 as const,
+    }));
+    expect(isCleanRun({ quizEvents, sceneEvents: [], expectedCards: 52 })).toBe(true);
+    quizEvents[9] = { ...quizEvents[9], outcome: 'blank' };
+    expect(isCleanRun({ quizEvents, sceneEvents: [], expectedCards: 52 })).toBe(false);
   });
 
   it('a run with missing events is not clean by omission', () => {
@@ -267,5 +279,27 @@ describe('progressionParams', () => {
     const p = progressionParams(14.5);
     expect(p).toEqual({ set: 'full', hand: 'triplet', advance: 'timed', timed_ms: 14500, count: 52, quizzed: true });
     expect(validateParamShape(p)).toEqual({ valid: true });
+  });
+
+  it('Single hand shows each card for a third of the per-triplet interval', () => {
+    expect(unitIntervalS(15, 'single')).toBe(5);
+    expect(unitIntervalS(15, 'triplet')).toBe(15);
+    const p = progressionParams(15, 'single');
+    expect(p).toEqual({ set: 'full', hand: 'single', advance: 'timed', timed_ms: 5000, count: 52, quizzed: true });
+    expect(progressionParams(14.5, 'single').timed_ms).toBe(4833);
+    expect(validateParamShape(p)).toEqual({ valid: true });
+  });
+});
+
+describe('shared progress across hands', () => {
+  it('Single and Triplet runs share one interval history', () => {
+    const t = progressionRun(15, true, { params: { hand: 'triplet' } }); // -> 14.5
+    const s = progressionRun(14.5, true, { params: { hand: 'single' } }); // -> 14
+    expect(currentInterval([t, s])).toBe(14);
+    expect(progressionHistory([t, s]).map((p) => p.hand)).toEqual(['triplet', 'single']);
+  });
+
+  it('runs recorded before Single progression default to triplet in history', () => {
+    expect(progressionHistory([progressionRun(15, true)])[0].hand).toBe('triplet');
   });
 });

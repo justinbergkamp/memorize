@@ -63,6 +63,8 @@ The swipe-to-grade gesture is a pure state machine in `@domain/gesture`; `@ui/ho
 
 A Train preset (Triplet / 52 / quizzed / timed) whose per-triplet interval is **derived** from run history in `@domain/progression`, never stored as a counter. Each progression run records `RunHeader.progression = { interval_s, clean }`; `clean` is a cache of `isCleanRun` over the events, written at close. Any `blank` or `wrong_card` makes a run not clean. The interval times the memorize display only; the quiz is untimed (there is deliberately no quiz timer and no countdown bar — an earlier version auto-graded position 0 `blank` on expiry and silently skipped triplets). `RunHeader.excluded` soft-excludes a "botched" run: kept, but it never moves the interval (aborted runs are skipped too).
 
+Progression can also run in Single hand (52 cards one at a time). Both hands **share one history**: `progression.interval_s` is always the per-triplet interval, and a Single run shows each card for `interval_s / 3` (`unitIntervalS`). The run's hand comes from `RunHeader.params.hand`. `isCleanRun` ignores `scored: false` on `triplet_index: -1` events, since Single-mode quiz events are unscored by design.
+
 ## Milestones
 
 The full spec is `docs/pao-train-spec.md` (section numbers like §7.4 refer to it).

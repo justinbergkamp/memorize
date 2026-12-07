@@ -1,4 +1,5 @@
 import { BotchedToggle } from '@ui/components/BotchedToggle';
+import { formatUnitInterval, formatUnitSeconds } from '@ui/components/progressionLabel';
 import { useTrainStore } from '@store/trainStore';
 
 export function SummaryScreen({ onExit }: { onExit: () => void }) {
@@ -44,8 +45,9 @@ export function SummaryScreen({ onExit }: { onExit: () => void }) {
       {summaryProgression && (
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
           <div className="mono" style={{ fontSize: 15, color: summaryProgression.clean ? 'var(--brass)' : 'var(--slate)' }}>
-            {summaryProgression.clean ? 'Clean run' : 'Not clean'} · {summaryProgression.interval_s.toFixed(1)}s →{' '}
-            {summaryProgression.next_interval_s.toFixed(1)}s per triplet
+            {summaryProgression.clean ? 'Clean run' : 'Not clean'} ·{' '}
+            {formatUnitSeconds(summaryProgression.interval_s, header.params.hand)} →{' '}
+            {formatUnitInterval(summaryProgression.next_interval_s, header.params.hand)}
           </div>
           <BotchedToggle runId={header.id} />
         </div>

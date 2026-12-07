@@ -252,7 +252,9 @@ function RunRow({
               {dateStr} {run.is_practice && <span style={{ color: 'var(--brass)', fontSize: 11 }}>PRACTICE</span>}
               {run.status === 'aborted' && <span style={{ color: 'var(--slate)', fontSize: 11 }}> · ABORTED</span>}
               {run.progression && (
-                <span style={{ color: 'var(--brass)', fontSize: 11 }}> · PROGRESSION {run.progression.interval_s.toFixed(1)}s</span>
+                <span style={{ color: 'var(--brass)', fontSize: 11 }}>
+                  {' '}· PROGRESSION{run.params.hand === 'single' ? ' SINGLE' : ''} {run.progression.interval_s.toFixed(1)}s
+                </span>
               )}
               {run.excluded && <span style={{ color: 'var(--carmine)', fontSize: 11 }}> · BOTCHED</span>}
             </span>

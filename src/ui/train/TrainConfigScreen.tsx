@@ -11,6 +11,7 @@ import {
   type SetMode,
 } from '@domain/runParams';
 import { getProgressionInterval } from '@store/progressionStore';
+import { formatUnitSeconds, unitLabel } from '@ui/components/progressionLabel';
 import { getDifficultSetUnlocked } from '@store/scoringStore';
 import { useTrainStore } from '@store/trainStore';
 
@@ -22,7 +23,9 @@ export function TrainConfigScreen() {
   const [showGrid, setShowGrid] = useState(false);
   const [difficultUnlocked, setDifficultUnlocked] = useState(false);
   // §X — Progression mode: a preset whose per-triplet interval is derived from run history.
+  // Triplet and Single share that interval; Single shows each card for a third of it.
   const [progression, setProgression] = useState(false);
+  const [progressionHand, setProgressionHand] = useState<HandMode>('triplet');
   const [progressionInterval, setProgressionInterval] = useState<number | null>(null);
   const startRun = useTrainStore((s) => s.startRun);
   const [starting, setStarting] = useState(false);
@@ -41,9 +44,10 @@ export function TrainConfigScreen() {
     setProgression(false);
   }
 
-  function applyProgression() {
+  function applyProgression(hand: HandMode = progressionHand) {
     if (progressionInterval === null) return;
-    setParams(progressionParams(progressionInterval));
+    setProgressionHand(hand);
+    setParams(progressionParams(progressionInterval, hand));
     setIsPractice(false);
     setProgression(true);
   }
@@ -57,7 +61,7 @@ export function TrainConfigScreen() {
   async function handleStart() {
     if (!validation.valid) return;
     setStarting(true);
-    await startRun(params, isPractice, { progression });
+    await startRun(params, isPractice, progression ? { progression: progressionHand } : undefined);
   }
 
   return (
@@ -80,12 +84,12 @@ export function TrainConfigScreen() {
       </div>
 
       <button
-        onClick={applyProgression}
+        onClick={() => applyProgression()}
         disabled={progressionInterval === null}
         style={{
           ...presetButtonStyle,
           width: '100%',
-          marginBottom: 16,
+          marginBottom: 8,
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
@@ -100,10 +104,28 @@ export function TrainConfigScreen() {
           </span>
         </span>
         <span className="mono" style={{ fontSize: 22, color: 'var(--brass)', fontWeight: 700, whiteSpace: 'nowrap' }}>
-          {progressionInterval !== null ? `${progressionInterval.toFixed(1)}s` : '—'}
-          <span style={{ fontSize: 11, color: 'var(--slate)', fontWeight: 400 }}> /triplet</span>
+          {progressionInterval !== null ? formatUnitSeconds(progressionInterval, progressionHand) : '—'}
+          <span style={{ fontSize: 11, color: 'var(--slate)', fontWeight: 400 }}> {unitLabel(progressionHand)}</span>
         </span>
       </button>
+      <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 16 }}>
+        <span style={{ fontSize: 12, color: 'var(--slate)', textTransform: 'uppercase', letterSpacing: 1 }}>Hand</span>
+        {(['triplet', 'single'] as const).map((hand) => (
+          <button
+            key={hand}
+            onClick={() => applyProgression(hand)}
+            disabled={progressionInterval === null}
+            style={{
+              ...chipStyle,
+              borderColor: progressionHand === hand ? 'var(--brass)' : 'rgba(239,231,214,0.16)',
+              color: progressionHand === hand ? 'var(--brass)' : 'var(--stock)',
+            }}
+          >
+            {hand === 'triplet' ? 'Triplet' : 'Single'}
+          </button>
+        ))}
+        <span style={{ fontSize: 11, color: 'var(--slate)' }}>shared progress · single = ⅓ of triplet time</span>
+      </div>
 
       <button onClick={() => setShowGrid((v) => !v)} style={{ ...buttonStyle, marginBottom: 12 }}>
         {showGrid ? 'Hide' : 'Show'} custom parameters
