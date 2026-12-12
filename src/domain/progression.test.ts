@@ -161,13 +161,13 @@ describe('nextInterval', () => {
 // ---- currentInterval ------------------------------------------------------------------------
 
 describe('currentInterval', () => {
-  it('starts at 15.0 with no progression runs', () => {
-    expect(PROGRESSION_START_INTERVAL_S).toBe(15);
-    expect(currentInterval([])).toBe(15);
+  it('starts at 13.5 with no progression runs', () => {
+    expect(PROGRESSION_START_INTERVAL_S).toBe(13.5);
+    expect(currentInterval([])).toBe(13.5);
   });
 
   it('ignores runs that are not progression runs', () => {
-    expect(currentInterval([{ id: 'x', started_at: 1, status: 'complete' }])).toBe(15);
+    expect(currentInterval([{ id: 'x', started_at: 1, status: 'complete' }])).toBe(PROGRESSION_START_INTERVAL_S);
   });
 
   it('after one clean run: 14.5', () => {
@@ -190,7 +190,7 @@ describe('currentInterval', () => {
       runs.push(progressionRun(interval, true));
       interval = currentInterval(runs);
     }
-    expect(interval).toBe(12);
+    expect(interval).toBe(PROGRESSION_START_INTERVAL_S - 6 * PROGRESSION_STEP_S);
   });
 
   it('settles at the floor and stays there', () => {
@@ -228,7 +228,7 @@ describe('currentInterval', () => {
   });
 
   it('if every run is excluded, back to the start', () => {
-    expect(currentInterval([progressionRun(15, true, { excluded: true })])).toBe(15);
+    expect(currentInterval([progressionRun(15, true, { excluded: true })])).toBe(PROGRESSION_START_INTERVAL_S);
   });
 
   it('aborted runs never change the interval', () => {

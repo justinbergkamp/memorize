@@ -28,8 +28,22 @@ export function App() {
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100dvh', overflow: 'hidden' }}>
-      <main style={{ flex: 1, overflowY: 'auto' }}>
+    // Pinned to the viewport edges (like the run screens) rather than sized with 100dvh: on an iOS
+    // home-screen PWA the dvh arithmetic plus body safe-area padding could push the nav below the
+    // fold, leaving no way to navigate. Safe-area insets are applied here, exactly once.
+    <div
+      style={{
+        position: 'fixed',
+        inset: 0,
+        display: 'flex',
+        flexDirection: 'column',
+        overflow: 'hidden',
+        paddingTop: 'env(safe-area-inset-top)',
+        paddingLeft: 'env(safe-area-inset-left)',
+        paddingRight: 'env(safe-area-inset-right)',
+      }}
+    >
+      <main style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
         {screen === 'home' && <HomeScreen filled={filled} onNavigate={setScreen} />}
         {screen === 'build' && <BuildScreen />}
         {screen === 'train-config' && <TrainScreen />}
@@ -43,6 +57,7 @@ export function App() {
       {typeof screen === 'string' && (
         <nav
           style={{
+            flexShrink: 0,
             display: 'flex',
             borderTop: '1px solid rgba(239,231,214,0.1)',
             background: 'var(--felt-raised)',

@@ -26,15 +26,13 @@ body {
   background: var(--felt);
   color: var(--stock);
   overscroll-behavior: none;
+  /* The app shell is position: fixed and scrolls inside <main>; the document itself never scrolls. */
+  overflow: hidden;
 }
 
 body {
   font-family: var(--font-ui);
   -webkit-font-smoothing: antialiased;
-  padding-top: env(safe-area-inset-top);
-  padding-bottom: env(safe-area-inset-bottom);
-  padding-left: env(safe-area-inset-left);
-  padding-right: env(safe-area-inset-right);
 }
 
 #root {

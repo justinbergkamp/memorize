@@ -12,7 +12,8 @@ import type { HandMode, RunParams } from './runParams';
  * that run's events, written once at close.
  */
 
-export const PROGRESSION_START_INTERVAL_S = 15.0;
+/** Interval with no counted run in history. The spec says 15.0; this is 13.5 because that's where the user actually is. */
+export const PROGRESSION_START_INTERVAL_S = 13.5;
 export const PROGRESSION_STEP_S = 0.5;
 /** Configurable floor — the interval never drops below this. */
 export const PROGRESSION_FLOOR_S = 3.0;

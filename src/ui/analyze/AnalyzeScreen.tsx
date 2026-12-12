@@ -146,7 +146,6 @@ function RunList({ onOpenRun }: { onOpenRun: (runId: string) => void }) {
 }
 
 const DELETE_REVEAL = 72; // px to reveal the delete button
-const DELETE_COMMIT = 140; // px to auto-commit delete on release
 
 function RunRow({
   run,
@@ -171,12 +170,22 @@ function RunRow({
   const pct =
     run.rollup && run.rollup.n_cards > 0 ? Math.round((run.rollup.n_correct / run.rollup.n_cards) * 100) : null;
 
+  // Deleting is permanent, so it takes three deliberate steps: swipe to reveal the trash button,
+  // tap it, then confirm. A swipe alone (however long) only ever reveals; it never deletes.
+  function confirmDelete() {
+    if (!revealed) return;
+    const ok = window.confirm(
+      `Delete the ${dateStr} run (${summary})?\n\nThis permanently removes the run and all its events. It can't be undone.`,
+    );
+    if (ok) onDelete();
+    else {
+      x.set(0);
+      setRevealed(false);
+    }
+  }
+
   function handleDragEnd(_: unknown, info: { offset: { x: number } }) {
     dragging.current = false;
-    if (info.offset.x < -DELETE_COMMIT) {
-      onDelete();
-      return;
-    }
     if (info.offset.x < -DELETE_REVEAL / 2) {
       x.set(-DELETE_REVEAL);
       setRevealed(true);
@@ -210,10 +219,15 @@ function RunRow({
           alignItems: 'center',
           justifyContent: 'center',
           opacity: deleteOpacity,
+          // opacity 0 still receives clicks, and at rest the card has no transform (so it isn't
+          // stacked above this absolutely-positioned zone): only let it be hit once swiped open.
+          pointerEvents: revealed ? 'auto' : 'none',
         }}
+        aria-hidden={!revealed}
       >
         <button
-          onClick={(e) => { e.stopPropagation(); onDelete(); }}
+          onClick={(e) => { e.stopPropagation(); confirmDelete(); }}
+          tabIndex={revealed ? 0 : -1}
           style={{ background: 'none', border: 'none', color: 'var(--stock)', fontSize: 22, cursor: 'pointer', padding: 8 }}
           aria-label="Delete run"
         >
@@ -226,7 +240,7 @@ function RunRow({
         drag="x"
         dragConstraints={{ left: -DELETE_REVEAL, right: 0 }}
         dragElastic={0.1}
-        style={{ x, touchAction: 'pan-y', width: '100%' }}
+        style={{ x, touchAction: 'pan-y', width: '100%', position: 'relative', zIndex: 1 }}
         onDragStart={() => { dragging.current = true; }}
         onDragEnd={handleDragEnd}
         onClick={handleCardClick}
